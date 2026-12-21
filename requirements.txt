@@ -2,3 +2,4 @@ streamlit
 xarray
 netCDF4
 matplotlib
+numpy
