@@ -1,5 +1,6 @@
 """Atmósfera: condiciones iniciales del GFS en la malla FV3."""
 
+from gfs_utils import altura_capas, convertir as _convertir, punto_mas_cercano as _punto
 from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
@@ -41,7 +42,7 @@ st.caption('Explora temperatura, humedad y ozono sobre el dominio del recorte ·
 
 @st.cache_resource
 def cargar():
-    return xr.open_dataset('gfs_recorte.nc')
+    return xr.open_dataset(Path.home() / 'Desktop' /  'Temas selectos Python' /'clase_stramlit' / 'gfs_recorte.nc')
 
 
 ds = cargar()
@@ -49,21 +50,16 @@ ds = cargar()
 
 def convertir(datos, nombre):
     _, factor, suma, _ = VARIABLES[nombre]
-    return datos * factor + suma
+    return _convertir(datos, factor, suma)
 
 
 def punto_mas_cercano(lat, lon):
-    lon = lon % 360
-    distancia = (ds['geolat'] - lat) ** 2 + (ds['geolon'] - lon) ** 2
-    fila, columna = np.unravel_index(np.argmin(distancia.values), distancia.shape)
-    return int(fila), int(columna)
+    return _punto(ds['geolat'].values, ds['geolon'].values, lat, lon)
 
 
 def alturas(fila, columna):
-    zh = ds['zh'].sel(lat=fila, lon=columna)
-    techo = zh.sel(levp=slice(1, 65))
-    piso = zh.sel(levp=slice(2, 66))
-    return ((techo + piso) / 2 / 1000).values
+    zh = ds['zh'].sel(lat=fila, lon=columna, levp=slice(1, 66))
+    return altura_capas(zh.values)
 
 
 # ---------------------------------------------------------------------------
