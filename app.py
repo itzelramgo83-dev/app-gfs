@@ -39,10 +39,11 @@ st.set_page_config(
 st.title('Condiciones iniciales del GFS')
 st.caption('Explora temperatura, humedad y ozono sobre el dominio del recorte · malla FV3')
 
+RUTA_DATOS = Path(__file__).parent / 'gfs_recorte.nc'
 
 @st.cache_resource
 def cargar():
-    return xr.open_dataset(Path.home() / 'Desktop' /  'Temas selectos Python' /'clase_stramlit' / 'gfs_recorte.nc')
+    return xr.open_dataset(RUTA_DATOS)
 
 
 ds = cargar()
